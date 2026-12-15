@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Scroll Mini Player",
+  "version": "1.0.0",
+  "description": "Saat video YouTube ter-scroll keluar layar, video berubah jadi mini player mengambang (hanya di tab itu).",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "storage"
+  ]
+}

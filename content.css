@@ -1,0 +1,109 @@
+/* Mini player mengambang (in-page, jadi hanya terlihat di tab ini) */
+#movie_player.ysmp-mini:not(.ytp-fullscreen) {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: 16px !important;
+  left: auto !important;
+  top: auto !important;
+  width: var(--ysmp-w, 400px) !important;
+  height: calc(var(--ysmp-w, 400px) * 9 / 16) !important;
+  z-index: 2147483000 !important;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  background: #000;
+}
+
+#movie_player.ysmp-mini:not(.ytp-fullscreen) .html5-video-container,
+#movie_player.ysmp-mini:not(.ytp-fullscreen) video.html5-main-video {
+  width: 100% !important;
+  height: 100% !important;
+  left: 0 !important;
+  top: 0 !important;
+}
+
+#movie_player.ysmp-mini:not(.ytp-fullscreen) .ytp-chrome-bottom {
+  width: calc(100% - 24px) !important;
+  left: 12px !important;
+}
+
+#movie_player.ysmp-mini:not(.ytp-fullscreen) .ytp-chrome-top,
+#movie_player.ysmp-mini:not(.ytp-fullscreen) .ytp-ce-element,
+#movie_player.ysmp-mini:not(.ytp-fullscreen) .ytp-endscreen-content {
+  display: none !important;
+}
+
+/* Tombol kontrol mini player */
+.ysmp-controls {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  gap: 6px;
+  z-index: 2147483001;
+}
+
+#movie_player.ysmp-mini:not(.ytp-fullscreen) .ysmp-controls {
+  display: flex;
+}
+
+.ysmp-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 15px;
+  line-height: 28px;
+  text-align: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ysmp-btn:hover {
+  background: rgba(0, 0, 0, 0.9);
+}
+
+/* Naikkan stacking context ancestor player agar di atas sidebar,
+   tapi tetap di bawah masthead YouTube (z-index 2020) */
+.ysmp-lift {
+  z-index: 100 !important;
+}
+
+.ysmp-lift-rel {
+  position: relative !important;
+}
+
+/* Handle resize (pojok kiri atas, karena mini player menempel di kanan bawah) */
+.ysmp-resize {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  z-index: 2147483001;
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.9) 0 2px,
+    transparent 2px 6px,
+    rgba(255, 255, 255, 0.9) 6px 8px,
+    transparent 8px 12px,
+    rgba(255, 255, 255, 0.9) 12px 14px,
+    transparent 14px
+  );
+}
+
+#movie_player.ysmp-mini:not(.ytp-fullscreen) .ysmp-resize {
+  display: block;
+}
+
+#movie_player.ysmp-mini:hover .ysmp-resize,
+.ysmp-resize:active {
+  opacity: 1;
+}
