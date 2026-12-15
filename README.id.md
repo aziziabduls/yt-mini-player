@@ -14,8 +14,9 @@ Berbeda dengan Picture-in-Picture bawaan browser, mini player ini hanya muncul *
 
 - Mini player otomatis muncul saat video ter-scroll keluar layar, dan kembali ke posisi semula saat di-scroll ke atas
 - Hanya aktif di tab YouTube tersebut (bukan PiP bawaan browser)
-- Bisa di-resize dengan menarik handle di pojok kiri atas, rasio 16:9 tetap terjaga
-- Ukuran terakhir tersimpan dan dipakai lagi di video berikutnya
+- Bisa digeser: tarik mini player ke mana saja, dan otomatis menempel ke tepi layar terdekat saat dilepas
+- Bisa di-resize dari keempat pojok dengan menarik handle di pojok tersebut, rasio 16:9 tetap terjaga
+- Ukuran dan posisi terakhir tersimpan dan dipakai lagi di video berikutnya
 - Tombol `↑` untuk kembali ke video, dan `×` untuk mem-pause lalu menutup mini player
 - Mendukung navigasi antar-video YouTube (SPA) tanpa perlu refresh
 - Mode fullscreen tidak terpengaruh
@@ -44,7 +45,8 @@ Berjalan di browser berbasis Chromium yang mendukung Manifest V3 (Chrome, Edge, 
 | --- | --- |
 | Scroll melewati video | Video menjadi mini player di pojok kanan bawah |
 | Scroll kembali ke atas | Video kembali ke posisi semula |
-| Tarik handle di pojok kiri atas mini player | Mengubah ukuran (hover dulu agar handle terlihat) |
+| Tarik mini player | Memindahkannya; lepas dekat tepi layar untuk menempel ke tepi tersebut |
+| Tarik pojok mana pun pada mini player | Mengubah ukuran dari pojok tersebut (hover dulu agar handle terlihat) |
 | Klik `↑` | Scroll halus kembali ke video |
 | Klik `×` | Pause video dan tutup mini player |
 
@@ -55,12 +57,12 @@ Setelah mini player ditutup dengan `×`, ia baru aktif lagi kalau video terlihat
 Tidak ada elemen video baru atau iframe. Extension hanya mengubah tampilan `#movie_player` milik YouTube:
 
 1. `IntersectionObserver` memantau area player (`#player`). Mini player aktif saat kurang dari 25% player terlihat **dan** halaman sudah di-scroll melewatinya.
-2. `#movie_player` diberi class `ysmp-mini`, yang membuatnya `position: fixed` di pojok kanan bawah. Tinggi area asli dikunci supaya layout halaman tidak loncat.
+2. `#movie_player` diberi class `ysmp-mini`, yang membuatnya `position: fixed` di pojok kanan bawah. Tinggi area asli dikunci supaya layout halaman tidak loncat. Saat mini player digeser, variabel CSS `--ysmp-x` / `--ysmp-y` diperbarui, dan saat dilepas posisinya menempel ke tepi terdekat (dalam radius 56px).
 3. Ukuran video dan kontrol bawah dipaksa mengikuti ukuran mini player lewat CSS, lalu event `resize` dikirim agar player YouTube menghitung ulang layoutnya.
 4. Semua elemen induk player dinaikkan `z-index`-nya (100) selama mode mini, supaya tidak tertimpa sidebar video rekomendasi. Nilainya tetap di bawah header YouTube (2020).
 5. Event `yt-navigate-finish` dipakai untuk mereset state saat pindah video, karena YouTube adalah SPA.
 
-Ukuran mini player disimpan lewat `chrome.storage.local` (permission `storage`).
+Ukuran dan posisi mini player disimpan lewat `chrome.storage.local` (permission `storage`).
 
 ## Kustomisasi
 
@@ -69,10 +71,11 @@ Ukuran mini player disimpan lewat `chrome.storage.local` (permission `storage`).
 | Ambang kapan mini player muncul (default 25%) | konstanta `RATIO` di `content.js` |
 | Lebar awal (default 400px) | `miniWidth` di `content.js` dan fallback `--ysmp-w` di `content.css` |
 | Lebar minimum / maksimum | `MIN_W` dan `maxWidth()` di `content.js` |
-| Posisi (default kanan bawah) | properti `right` dan `bottom` di `content.css` |
+| Posisi (default kanan bawah) | fallback `right` dan `bottom` di `content.css`; posisi mini player bisa digeser bebas dan tersimpan |
+| Jarak dari tepi layar dan ambang snap ke tepi | konstanta `EDGE` dan `SNAP` di `content.js` |
 | Tampilan (radius, bayangan) | blok `#movie_player.ysmp-mini` di `content.css` |
 
-Kalau posisi diubah ke sisi lain, arah tarikan handle resize di `attachResize()` juga perlu disesuaikan.
+Kalau `EDGE` diubah, samakan juga fallback `right` / `bottom` di `content.css`.
 
 ## Struktur proyek
 
@@ -89,7 +92,6 @@ yt-mini-player/
 
 - Extension bergantung pada struktur DOM dan class CSS YouTube (`#movie_player`, `.ytp-chrome-bottom`, dan lainnya). Kalau YouTube mengubahnya, tampilan mini player mungkin perlu disesuaikan di `content.css`.
 - Hanya berjalan di halaman `/watch`. Shorts dan embed tidak didukung.
-- Mini player belum bisa dipindah posisinya (drag).
 
 ## Troubleshooting
 
@@ -104,7 +106,7 @@ Kemungkinan class kontrol YouTube berubah. Periksa aturan `.ytp-chrome-bottom` d
 
 ## Rencana pengembangan
 
-- [ ] Drag untuk memindahkan posisi mini player
+- [x] Drag untuk memindahkan posisi mini player (menempel ke tepi layar terdekat)
 - [ ] Pilihan sudut posisi (4 pojok)
 - [ ] Opsi agar mini player hanya aktif saat video sedang playing
 - [ ] Halaman opsi untuk mengatur ukuran dan ambang

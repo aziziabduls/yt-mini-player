@@ -1,10 +1,10 @@
 /* Floating mini player (in-page, so only visible in this tab) */
 #movie_player.ysmp-mini:not(.ytp-fullscreen) {
   position: fixed !important;
-  right: 16px !important;
-  bottom: 16px !important;
-  left: auto !important;
-  top: auto !important;
+  left: var(--ysmp-x, auto) !important;
+  top: var(--ysmp-y, auto) !important;
+  right: var(--ysmp-r, 16px) !important;
+  bottom: var(--ysmp-b, 16px) !important;
   width: var(--ysmp-w, 400px) !important;
   height: calc(var(--ysmp-w, 400px) * 9 / 16) !important;
   z-index: 2147483000 !important;
@@ -12,6 +12,7 @@
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   background: #000;
+  touch-action: none;
 }
 
 #movie_player.ysmp-mini:not(.ytp-fullscreen) .html5-video-container,
@@ -20,6 +21,14 @@
   height: 100% !important;
   left: 0 !important;
   top: 0 !important;
+  cursor: grab;
+}
+
+/* While dragging the mini player */
+html.ysmp-dragging,
+html.ysmp-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
 }
 
 #movie_player.ysmp-mini:not(.ytp-fullscreen) .ytp-chrome-bottom {
@@ -38,7 +47,7 @@
   display: none;
   position: absolute;
   top: 6px;
-  right: 6px;
+  right: 30px; /* geser agar tidak menutupi handle resize pojok kanan atas */
   gap: 6px;
   z-index: 2147483001;
 }
@@ -75,16 +84,13 @@
   position: relative !important;
 }
 
-/* Resize handle (top-left corner, because mini player sticks to bottom-right) */
+/* Resize handles (all four corners) */
 .ysmp-resize {
   display: none;
   position: absolute;
-  top: 0;
-  left: 0;
   width: 22px;
   height: 22px;
   z-index: 2147483001;
-  cursor: nwse-resize;
   touch-action: none;
   opacity: 0;
   transition: opacity 0.15s;
@@ -97,6 +103,33 @@
     rgba(255, 255, 255, 0.9) 12px 14px,
     transparent 14px
   );
+}
+
+.ysmp-resize--tl {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.ysmp-resize--tr {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+  transform: scaleX(-1);
+}
+
+.ysmp-resize--bl {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+  transform: scaleY(-1);
+}
+
+.ysmp-resize--br {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+  transform: rotate(180deg);
 }
 
 #movie_player.ysmp-mini:not(.ytp-fullscreen) .ysmp-resize {
