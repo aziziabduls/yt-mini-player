@@ -33,7 +33,7 @@ Extension ini belum ada di Chrome Web Store, jadi dipasang secara manual:
 
 2. Buka `chrome://extensions`
 3. Aktifkan **Developer mode** (pojok kanan atas)
-4. Klik **Load unpacked**, lalu pilih folder `yt-scroll-mini`
+4. Klik **Load unpacked**, lalu pilih folder `yt-mini-player`
 5. Buka video YouTube mana saja, lalu scroll ke bawah
 
 Berjalan di browser berbasis Chromium yang mendukung Manifest V3 (Chrome, Edge, Brave, dan sejenisnya).
@@ -77,7 +77,7 @@ Kalau posisi diubah ke sisi lain, arah tarikan handle resize di `attachResize()`
 ## Struktur proyek
 
 ```
-yt-scroll-mini/
+yt-mini-player/
 ├── manifest.json   # konfigurasi extension (MV3)
 ├── content.js      # logika: observer, mini mode, resize, tombol kontrol
 ├── content.css     # styling mini player, handle resize, tombol

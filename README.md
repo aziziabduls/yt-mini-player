@@ -33,7 +33,7 @@ The extension is not on the Chrome Web Store yet, so install it manually:
 
 2. Open `chrome://extensions`
 3. Turn on **Developer mode** (top right)
-4. Click **Load unpacked** and select the `yt-scroll-mini` folder
+4. Click **Load unpacked** and select the `yt-mini-player` folder
 5. Open any YouTube video and scroll down
 
 Works on Chromium-based browsers that support Manifest V3 (Chrome, Edge, Brave, and similar).
@@ -77,7 +77,7 @@ If you move the player to another corner, the drag direction in `attachResize()`
 ## Project structure
 
 ```
-yt-scroll-mini/
+yt-mini-player/
 ├── manifest.json   # extension config (MV3)
 ├── content.js      # logic: observer, mini mode, resize, control buttons
 ├── content.css     # mini player styling, resize handle, buttons
