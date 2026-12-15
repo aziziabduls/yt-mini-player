@@ -1,4 +1,4 @@
-/* Mini player mengambang (in-page, jadi hanya terlihat di tab ini) */
+/* Floating mini player (in-page, so only visible in this tab) */
 #movie_player.ysmp-mini:not(.ytp-fullscreen) {
   position: fixed !important;
   right: 16px !important;
@@ -33,7 +33,7 @@
   display: none !important;
 }
 
-/* Tombol kontrol mini player */
+/* Mini player controls */
 .ysmp-controls {
   display: none;
   position: absolute;
@@ -65,8 +65,8 @@
   background: rgba(0, 0, 0, 0.9);
 }
 
-/* Naikkan stacking context ancestor player agar di atas sidebar,
-   tapi tetap di bawah masthead YouTube (z-index 2020) */
+/* Increase stacking context of player ancestors so that mini player is above sidebar,
+     but still below YouTube masthead (z-index 2020) */
 .ysmp-lift {
   z-index: 100 !important;
 }
@@ -75,7 +75,7 @@
   position: relative !important;
 }
 
-/* Handle resize (pojok kiri atas, karena mini player menempel di kanan bawah) */
+/* Resize handle (top-left corner, because mini player sticks to bottom-right) */
 .ysmp-resize {
   display: none;
   position: absolute;

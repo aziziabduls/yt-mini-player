@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "YouTube Scroll Mini Player",
   "version": "1.0.0",
-  "description": "Saat video YouTube ter-scroll keluar layar, video berubah jadi mini player mengambang (hanya di tab itu).",
+  "description": "A Chrome extension that allows you to scroll through YouTube videos while keeping the mini player visible.",
   "content_scripts": [
     {
       "matches": [

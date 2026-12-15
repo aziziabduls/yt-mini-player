@@ -1,6 +1,6 @@
 (() => {
   const MINI_CLASS = 'ysmp-mini';
-  const RATIO = 0.25; // mini aktif saat <25% area player terlihat
+  const RATIO = 0.25; // mini activate when player < 25% visible
 
   let observer = null;
   let host = null;
@@ -51,7 +51,7 @@
       let raf = 0;
 
       const onMove = (ev) => {
-        // mini player menempel kanan-bawah: geser ke kiri/atas = membesar
+        // mini player stick on bottom-right: drag left/up = enlarge
         const dx = startX - ev.clientX;
         const dy = (startY - ev.clientY) * (16 / 9);
         const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
@@ -117,8 +117,8 @@
     attachResize(handle, player);
   }
 
-  // Stacking context fix: naikkan z-index semua ancestor player supaya
-  // mini player tidak tertimpa sidebar (video rekomendasi).
+  // Stacking contect fixL increase z-index of all player ancestors 
+  // so that mini player is not overlapped by sidebar (recommended videos).
   function liftAncestors(player) {
     const root = document.querySelector('ytd-watch-flexy');
     let el = player.parentElement;
@@ -142,7 +142,7 @@
     const player = getPlayer();
     if (isMini || dismissed || !player || !host) return;
 
-    // Pertahankan tinggi area asli supaya layout halaman tidak loncat
+    // retain the original height so that the page layout doesn't jump
     host.style.height = host.getBoundingClientRect().height + 'px';
     ensureControls(player);
     liftAncestors(player);
@@ -171,7 +171,7 @@
     if (scrolledPast) {
       enterMini();
     } else {
-      dismissed = false; // player terlihat lagi -> reset status "ditutup"
+      dismissed = false; // player back in view, reset dismissed state
       exitMini();
     }
   }
@@ -183,7 +183,7 @@
 
     if (!isWatchPage()) return;
 
-    // Tunggu elemen player siap (YouTube SPA merender secara async)
+    // Wait for the player element to be ready (YouTube SPA renders asynchronously)
     let tries = 0;
     const timer = setInterval(() => {
       host = getHost();
@@ -198,8 +198,8 @@
       }
     }, 250);
   }
-
-  // YouTube = SPA, jadi dengarkan event navigasi internalnya
+  
+  // youtube = SPA, so listen to its internal navigation events
   window.addEventListener('yt-navigate-finish', setup);
   setup();
 })();
