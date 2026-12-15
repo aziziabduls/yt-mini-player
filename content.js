@@ -107,6 +107,9 @@
       e.stopPropagation();
       handle.setPointerCapture(e.pointerId);
 
+      // pastikan tidak ada transform jelly yang aktif saat mengukur player
+      stopJelly(player);
+
       const rect = player.getBoundingClientRect();
       const startX = e.clientX;
       const startY = e.clientY;
@@ -159,6 +162,105 @@
   let drag = null;
   let suppressClick = false;
 
+  // Efek jelly: spring untuk scale & rotasi mini player saat drag
+  const jelly = {
+    sx: 1,
+    sy: 1,
+    rot: 0,
+    vsx: 0,
+    vsy: 0,
+    vrot: 0,
+    tx: 1,
+    ty: 1,
+    trot: 0,
+  };
+  let jellyRaf = 0;
+  let jellyOn = false;
+
+  function resetJelly() {
+    jelly.sx = jelly.sy = 1;
+    jelly.rot = 0;
+    jelly.vsx = jelly.vsy = jelly.vrot = 0;
+    jelly.tx = jelly.ty = 1;
+    jelly.trot = 0;
+  }
+
+  function stopJelly(player) {
+    if (jellyRaf) cancelAnimationFrame(jellyRaf);
+    jellyRaf = 0;
+    resetJelly();
+    if (jellyOn) {
+      (player || getPlayer())?.style.removeProperty('transform');
+      jellyOn = false;
+    }
+  }
+
+  function clearDragPosition() {
+    const p = getPlayer();
+    if (!p) return;
+    p.style.removeProperty('left');
+    p.style.removeProperty('top');
+    p.style.removeProperty('right');
+    p.style.removeProperty('bottom');
+  }
+
+  // Satu loop rAF: gerakkan player via transform (compositor, bukan layout)
+  function jellyTick(player) {
+    if (drag && drag.moved) {
+      const x = Math.min(Math.max(drag.baseX + (drag.px - drag.startX), EDGE), drag.maxX);
+      const y = Math.min(Math.max(drag.baseY + (drag.py - drag.startY), drag.minY), drag.maxY);
+      drag.curX = x;
+      drag.curY = y;
+      miniPos = { x, y };
+
+      // pointer diam -> bentuk kembali normal
+      if (performance.now() - drag.lastMove > 90) {
+        jelly.tx = jelly.ty = 1;
+        jelly.trot = 0;
+      }
+    }
+
+    // spring sederhana -> ada sedikit overshoot, terasa kenyal
+    const stiff = 0.18;
+    const damp = 0.74;
+    jelly.vsx = (jelly.vsx + (jelly.tx - jelly.sx) * stiff) * damp;
+    jelly.sx += jelly.vsx;
+    jelly.vsy = (jelly.vsy + (jelly.ty - jelly.sy) * stiff) * damp;
+    jelly.sy += jelly.vsy;
+    jelly.vrot = (jelly.vrot + (jelly.trot - jelly.rot) * stiff) * damp;
+    jelly.rot += jelly.vrot;
+
+    const idle =
+      !drag &&
+      Math.abs(jelly.sx - 1) < 0.002 &&
+      Math.abs(jelly.sy - 1) < 0.002 &&
+      Math.abs(jelly.rot) < 0.02 &&
+      Math.abs(jelly.vsx) < 0.002 &&
+      Math.abs(jelly.vsy) < 0.002 &&
+      Math.abs(jelly.vrot) < 0.02;
+
+    if (idle) {
+      player.style.removeProperty('transform');
+      jellyOn = false;
+      resetJelly();
+      jellyRaf = 0;
+      return;
+    }
+
+    const tx = drag && drag.moved ? drag.curX - drag.baseX : 0;
+    const ty = drag && drag.moved ? drag.curY - drag.baseY : 0;
+    player.style.transform =
+      `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) ` +
+      `scale(${jelly.sx.toFixed(4)}, ${jelly.sy.toFixed(4)}) ` +
+      `rotate(${jelly.rot.toFixed(3)}deg)`;
+    jellyOn = true;
+    jellyRaf = requestAnimationFrame(() => jellyTick(player));
+  }
+
+  function startJelly(player) {
+    if (!jellyRaf) jellyRaf = requestAnimationFrame(() => jellyTick(player));
+  }
+
   // Drag di area video untuk memindahkan mini player
   function attachDrag(player) {
     if (player.dataset.ysmpDrag === '1') return;
@@ -177,15 +279,31 @@
         )
           return;
 
+        // hentikan sisa efek jelly supaya posisi awal akurat
+        stopJelly(player);
+
         const r = player.getBoundingClientRect();
+        const minY = topLimit();
+        const now = performance.now();
         drag = {
           id: e.pointerId,
           startX: e.clientX,
           startY: e.clientY,
-          origX: r.left,
-          origY: r.top,
+          px: e.clientX,
+          py: e.clientY,
+          baseX: r.left,
+          baseY: r.top,
+          curX: r.left,
+          curY: r.top,
           w: r.width,
           h: r.height,
+          minY,
+          maxX: Math.max(EDGE, window.innerWidth - r.width - EDGE),
+          maxY: Math.max(minY, window.innerHeight - r.height - EDGE),
+          lastX: e.clientX,
+          lastY: e.clientY,
+          lastT: now,
+          lastMove: now,
           moved: false,
         };
       },
@@ -197,22 +315,49 @@
       (e) => {
         if (!drag || e.pointerId !== drag.id) return;
         if (!player.isConnected) return;
-        const dx = e.clientX - drag.startX;
-        const dy = e.clientY - drag.startY;
+        if (player.classList.contains('ytp-fullscreen')) return;
+
+        drag.px = e.clientX;
+        drag.py = e.clientY;
+        drag.lastMove = performance.now();
 
         // tunggu sampai benar-benar digeser, supaya klik play/pause tetap jalan
         if (!drag.moved) {
+          const dx = e.clientX - drag.startX;
+          const dy = e.clientY - drag.startY;
           if (Math.hypot(dx, dy) < 5) return;
+
           drag.moved = true;
           try {
             player.setPointerCapture(e.pointerId);
           } catch (_) {}
           document.documentElement.classList.add('ysmp-dragging');
+
+          // kunci layout di posisi awal; gerakan memakai transform
+          player.style.setProperty('left', drag.baseX + 'px', 'important');
+          player.style.setProperty('top', drag.baseY + 'px', 'important');
+          player.style.setProperty('right', 'auto', 'important');
+          player.style.setProperty('bottom', 'auto', 'important');
+          startJelly(player);
         }
 
         e.preventDefault();
         e.stopPropagation();
-        applyPos(clampPos({ x: drag.origX + dx, y: drag.origY + dy }, drag.w, drag.h));
+
+        // kecepatan -> target bentuk jelly (px per frame)
+        const now = performance.now();
+        const dt = Math.max(8, now - drag.lastT);
+        const vx = ((e.clientX - drag.lastX) / dt) * 16;
+        const vy = ((e.clientY - drag.lastY) / dt) * 16;
+        drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
+        drag.lastT = now;
+
+        const kx = Math.min(Math.abs(vx) / 35, 1) * 0.1;
+        const ky = Math.min(Math.abs(vy) / 35, 1) * 0.1;
+        jelly.tx = 1 + kx - ky * 0.5;
+        jelly.ty = 1 + ky - kx * 0.5;
+        jelly.trot = Math.max(-4, Math.min(4, vx * 0.14));
       },
       true
     );
@@ -220,7 +365,18 @@
     const end = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       if (!player.isConnected) return;
+
       const moved = drag.moved;
+      const upX = e.type === 'pointercancel' ? drag.px : e.clientX;
+      const upY = e.type === 'pointercancel' ? drag.py : e.clientY;
+      let x = drag.curX;
+      let y = drag.curY;
+      if (moved) {
+        // pakai posisi pointer terakhir, bukan nilai rAF yang mungkin tertinggal
+        x = Math.min(Math.max(drag.baseX + (upX - drag.startX), EDGE), drag.maxX);
+        y = Math.min(Math.max(drag.baseY + (upY - drag.startY), drag.minY), drag.maxY);
+      }
+
       drag = null;
       document.documentElement.classList.remove('ysmp-dragging');
       try {
@@ -231,8 +387,25 @@
       e.preventDefault();
       e.stopPropagation();
 
-      const r = player.getBoundingClientRect();
-      applyPos(snapPos(miniPos || { x: r.left, y: r.top }, r.width, r.height));
+      // kalau player sudah fullscreen (mis. ditekan F saat drag), jangan animasi
+      if (player.classList.contains('ytp-fullscreen')) {
+        clearDragPosition();
+        stopJelly(player);
+        return;
+      }
+
+      // snap ke tepi lalu commit ke layout (tanpa translate)
+      applyPos(snapPos({ x, y }, miniWidth, miniHeight(miniWidth)));
+      clearDragPosition();
+      player.style.transform =
+        `scale(${jelly.sx.toFixed(4)}, ${jelly.sy.toFixed(4)}) ` +
+        `rotate(${jelly.rot.toFixed(3)}deg)`;
+      jellyOn = true;
+
+      // biarkan bentuk kembali normal dengan memantul
+      jelly.tx = jelly.ty = 1;
+      jelly.trot = 0;
+      startJelly(player);
       savePos();
 
       // buang klik yang ikut terpicu setelah drag
@@ -343,6 +516,8 @@
 
     drag = null;
     document.documentElement.classList.remove('ysmp-dragging');
+    clearDragPosition();
+    stopJelly(player);
     player?.classList.remove(MINI_CLASS);
     unliftAncestors();
     if (host) host.style.height = '';
@@ -386,6 +561,11 @@
       }
     }, 250);
   }
+
+  // hentikan efek jelly kalau player masuk fullscreen
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) stopJelly();
+  });
 
   // youtube = SPA, so listen to its internal navigation events
   window.addEventListener('yt-navigate-finish', setup);

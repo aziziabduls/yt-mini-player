@@ -14,7 +14,7 @@ Berbeda dengan Picture-in-Picture bawaan browser, mini player ini hanya muncul *
 
 - Mini player otomatis muncul saat video ter-scroll keluar layar, dan kembali ke posisi semula saat di-scroll ke atas
 - Hanya aktif di tab YouTube tersebut (bukan PiP bawaan browser)
-- Bisa digeser: tarik mini player ke mana saja, dan otomatis menempel ke tepi layar terdekat saat dilepas
+- Bisa digeser: tarik mini player ke mana saja, dan otomatis menempel ke tepi layar terdekat saat dilepas; gerakannya halus dengan efek memantul seperti jelly
 - Bisa di-resize dari keempat pojok dengan menarik handle di pojok tersebut, rasio 16:9 tetap terjaga
 - Ukuran dan posisi terakhir tersimpan dan dipakai lagi di video berikutnya
 - Tombol `↑` dan `×` (muncul saat mini player di-hover) untuk kembali ke video, atau mem-pause lalu menutup mini player

@@ -14,7 +14,7 @@ Unlike the browser's built-in Picture-in-Picture, this mini player only appears 
 
 - The mini player appears automatically when the video scrolls out of view, and returns to its original place when you scroll back up
 - Only active in that YouTube tab (not the browser's native PiP)
-- Draggable: grab the mini player and move it anywhere, and it snaps to the nearest screen edge when you let go
+- Draggable: grab the mini player and move it anywhere, and it snaps to the nearest screen edge when you let go; the motion is smooth with a subtle jelly wobble
 - Resizable from any of the four corners by dragging the corner handle, with the 16:9 aspect ratio preserved
 - Your last size and position are remembered and reused on the next video
 - `↑` and `×` buttons (shown when hovering the mini player) to jump back to the video, or pause and close it

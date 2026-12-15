@@ -31,6 +31,10 @@ html.ysmp-dragging * {
   user-select: none !important;
 }
 
+html.ysmp-dragging #movie_player.ysmp-mini:not(.ytp-fullscreen) {
+  will-change: transform;
+}
+
 #movie_player.ysmp-mini:not(.ytp-fullscreen) .ytp-chrome-bottom {
   width: calc(100% - 24px) !important;
   left: 12px !important;
