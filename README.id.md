@@ -17,7 +17,7 @@ Berbeda dengan Picture-in-Picture bawaan browser, mini player ini hanya muncul *
 - Bisa digeser: tarik mini player ke mana saja, dan otomatis menempel ke tepi layar terdekat saat dilepas
 - Bisa di-resize dari keempat pojok dengan menarik handle di pojok tersebut, rasio 16:9 tetap terjaga
 - Ukuran dan posisi terakhir tersimpan dan dipakai lagi di video berikutnya
-- Tombol `↑` untuk kembali ke video, dan `×` untuk mem-pause lalu menutup mini player
+- Tombol `↑` dan `×` (muncul saat mini player di-hover) untuk kembali ke video, atau mem-pause lalu menutup mini player
 - Mendukung navigasi antar-video YouTube (SPA) tanpa perlu refresh
 - Mode fullscreen tidak terpengaruh
 - Tanpa dependensi dan tanpa build step, hanya JavaScript dan CSS biasa
@@ -47,6 +47,7 @@ Berjalan di browser berbasis Chromium yang mendukung Manifest V3 (Chrome, Edge, 
 | Scroll kembali ke atas | Video kembali ke posisi semula |
 | Tarik mini player | Memindahkannya; lepas dekat tepi layar untuk menempel ke tepi tersebut |
 | Tarik pojok mana pun pada mini player | Mengubah ukuran dari pojok tersebut (hover dulu agar handle terlihat) |
+| Hover mini player | Menampilkan tombol `↑` dan `×` |
 | Klik `↑` | Scroll halus kembali ke video |
 | Klik `×` | Pause video dan tutup mini player |
 

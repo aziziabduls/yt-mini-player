@@ -17,7 +17,7 @@ Unlike the browser's built-in Picture-in-Picture, this mini player only appears 
 - Draggable: grab the mini player and move it anywhere, and it snaps to the nearest screen edge when you let go
 - Resizable from any of the four corners by dragging the corner handle, with the 16:9 aspect ratio preserved
 - Your last size and position are remembered and reused on the next video
-- `↑` button to jump back to the video, and `×` button to pause and close the mini player
+- `↑` and `×` buttons (shown when hovering the mini player) to jump back to the video, or pause and close it
 - Works with YouTube's in-app navigation (SPA) without needing a page refresh
 - Fullscreen mode is not affected
 - No dependencies and no build step, just plain JavaScript and CSS
@@ -47,6 +47,7 @@ Works on Chromium-based browsers that support Manifest V3 (Chrome, Edge, Brave, 
 | Scroll back to the top | The video returns to its original position |
 | Drag the mini player | Moves it; release near a screen edge to snap to that edge |
 | Drag any corner of the mini player | Resizes it from that corner (hover over it first so the handle shows up) |
+| Hover over the mini player | Shows the `↑` and `×` buttons |
 | Click `↑` | Smooth-scrolls back to the video |
 | Click `×` | Pauses the video and closes the mini player |
 

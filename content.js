@@ -268,7 +268,8 @@
     const up = document.createElement('button');
     up.className = 'ysmp-btn';
     up.title = 'Back to top';
-    up.textContent = '↑';
+    up.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l8 8-1.5 1.5L13 8v12h-2V8l-5.5 5.5L4 12z"/></svg>';
     up.addEventListener('click', (e) => {
       e.stopPropagation();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -277,7 +278,8 @@
     const close = document.createElement('button');
     close.className = 'ysmp-btn';
     close.title = 'Close';
-    close.textContent = '×';
+    close.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg>';
     close.addEventListener('click', (e) => {
       e.stopPropagation();
       player.querySelector('video')?.pause();

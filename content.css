@@ -50,10 +50,19 @@ html.ysmp-dragging * {
   right: 30px; /* geser agar tidak menutupi handle resize pojok kanan atas */
   gap: 6px;
   z-index: 2147483001;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
 }
 
 #movie_player.ysmp-mini:not(.ytp-fullscreen) .ysmp-controls {
   display: flex;
+}
+
+/* Tombol baru muncul saat mini player di-hover */
+#movie_player.ysmp-mini:not(.ytp-fullscreen):hover .ysmp-controls {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .ysmp-btn {
@@ -63,11 +72,19 @@ html.ysmp-dragging * {
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.65);
   color: #fff;
-  font-size: 15px;
-  line-height: 28px;
-  text-align: center;
   cursor: pointer;
   padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ysmp-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  fill: currentColor;
+  pointer-events: none;
 }
 
 .ysmp-btn:hover {
