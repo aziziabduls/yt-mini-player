@@ -3,6 +3,8 @@
   const RATIO = 0.25; // mini activate when player < 25% visible
 
   let observer = null;
+  let modeObserver = null;
+  let setupTimer = 0;
   let host = null;
   let controls = null;
   let dismissed = false;
@@ -89,11 +91,24 @@
     if (miniPos) applyPos(clampPos(miniPos));
   });
 
+  const HOST_SELECTOR =
+    '#player-full-bleed-container, #full-bleed-container, #player-theater-container, #player';
+
   const isWatchPage = () => location.pathname === '/watch';
   const getPlayer = () => document.getElementById('movie_player');
-  const getHost = () =>
-    document.querySelector('ytd-watch-flexy #player') ||
-    document.querySelector('#player');
+  const getHost = () => {
+    const player = getPlayer();
+    const flexy = document.querySelector('ytd-watch-flexy');
+    if (player && flexy?.contains(player)) {
+      const match = player.closest(HOST_SELECTOR);
+      if (match && flexy.contains(match)) return match;
+    }
+    return (
+      player?.closest(HOST_SELECTOR) ||
+      document.querySelector('ytd-watch-flexy #player') ||
+      document.querySelector('#player')
+    );
+  };
 
   const triggerResize = () =>
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
@@ -501,7 +516,8 @@
     if (isMini || dismissed || !player || !host) return;
 
     // retain the original height so that the page layout doesn't jump
-    host.style.height = host.getBoundingClientRect().height + 'px';
+    const h = host.getBoundingClientRect().height;
+    if (h > 0) host.style.height = h + 'px';
     ensureControls(player);
     liftAncestors(player);
     if (miniPos) applyPos(clampPos(miniPos));
@@ -525,8 +541,48 @@
     triggerResize();
   }
 
+  // Re-bind observer/layout state when YouTube moves the player between default and theater hosts
+  function syncHost() {
+    if (!isWatchPage()) return;
+    const next = getHost();
+    if (!next || next === host) return;
+
+    if (host) {
+      observer?.unobserve(host);
+      host.style.height = '';
+    }
+    host = next;
+    observer?.observe(host);
+
+    if (isMini) {
+      const player = getPlayer();
+      if (!player) return exitMini();
+      const h = host.getBoundingClientRect().height;
+      if (h > 0) host.style.height = h + 'px';
+      unliftAncestors();
+      liftAncestors(player);
+    }
+  }
+
+  function observeModeChanges() {
+    modeObserver?.disconnect();
+    const flexy = document.querySelector('ytd-watch-flexy');
+    if (!flexy) return;
+
+    modeObserver = new MutationObserver(syncHost);
+    modeObserver.observe(flexy, {
+      attributes: true,
+      attributeFilter: ['theater', 'full-bleed-player'],
+    });
+    flexy
+      .querySelectorAll(HOST_SELECTOR)
+      .forEach((el) => modeObserver.observe(el, { childList: true }));
+  }
+
   function onIntersect([entry]) {
     if (!isWatchPage()) return exitMini();
+    syncHost();
+    if (entry.target !== host) return;
 
     const scrolledPast =
       entry.intersectionRatio < RATIO && entry.boundingClientRect.top < 0;
@@ -540,24 +596,35 @@
   }
 
   function setup() {
+    clearInterval(setupTimer);
+    setupTimer = 0;
     observer?.disconnect();
+    modeObserver?.disconnect();
     exitMini();
+    host = null;
     dismissed = false;
 
     if (!isWatchPage()) return;
 
     // Wait for the player element to be ready (YouTube SPA renders asynchronously)
     let tries = 0;
-    const timer = setInterval(() => {
-      host = getHost();
-      if (host && getPlayer()) {
-        clearInterval(timer);
+    setupTimer = setInterval(() => {
+      const player = getPlayer();
+      const flexy = document.querySelector('ytd-watch-flexy');
+      const ready = player && (flexy?.contains(player) || tries >= 12);
+      const nextHost = ready ? getHost() : null;
+      if (nextHost && player) {
+        clearInterval(setupTimer);
+        setupTimer = 0;
+        host = nextHost;
         observer = new IntersectionObserver(onIntersect, {
           threshold: [0, RATIO, 1],
         });
         observer.observe(host);
+        observeModeChanges();
       } else if (++tries > 40) {
-        clearInterval(timer);
+        clearInterval(setupTimer);
+        setupTimer = 0;
       }
     }, 250);
   }
@@ -566,6 +633,10 @@
   document.addEventListener('fullscreenchange', () => {
     if (document.fullscreenElement) stopJelly();
   });
+
+  window.addEventListener('yt-set-theater-mode-enabled', () =>
+    requestAnimationFrame(syncHost)
+  );
 
   // youtube = SPA, so listen to its internal navigation events
   window.addEventListener('yt-navigate-finish', setup);
